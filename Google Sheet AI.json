@@ -1,0 +1,152 @@
+{
+  "name": "Google Sheet AI",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f2525b6c-380c-4b7c-bd7c-297334156fec",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1y9ZlK8g4aZfVmanXitXYzz9sjxsBl4M_rt-RtbN488A",
+          "mode": "list",
+          "cachedResultName": "N8N spreadsheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1y9ZlK8g4aZfVmanXitXYzz9sjxsBl4M_rt-RtbN488A/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1y9ZlK8g4aZfVmanXitXYzz9sjxsBl4M_rt-RtbN488A/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        0
+      ],
+      "id": "b615cb28-bef4-4af3-9886-8b79495d4f7b",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "m3YArqBWplDyGeF0",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4d001673-cc29-4ec7-9fa3-5e6812367a31",
+              "name": "emailSubject",
+              "value": "=Order Update for {{ $json['Customer Name'] }}",
+              "type": "string"
+            },
+            {
+              "id": "54405f00-e6aa-4171-a0c9-92671de8e6a1",
+              "name": "emailBody",
+              "value": "=Hi {{ $json['Customer Name'] }},\n\nThank you for your order! Your current order status is: {{ $json.Status }}.\n\nBest regards,\nThe Team",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        416,
+        0
+      ],
+      "id": "522cc033-2c43-4ac5-a951-49ab0bec664b",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Get row(s) in sheet').item.json['Recipient Email'] }}",
+        "subject": "={{ $json.emailSubject }}",
+        "emailType": "text",
+        "message": "={{ $json.emailBody }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        624,
+        0
+      ],
+      "id": "e72d2ea6-61a1-4e47-a5ab-1eac1d61e3d4",
+      "name": "Send a message",
+      "webhookId": "c8d31890-675d-44de-9acf-d0bc9d52ca4c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "uROX783dyuBOzi0S",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "790203da-3dcb-47ac-a7db-1315fc6f88c3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2d43ebefef88e087d33c15962fb50e4c27deb495819250b67dd5ca80f1857b11"
+  },
+  "nodeGroups": [],
+  "id": "iIYwVriKa4Bt3Rub",
+  "tags": []
+}

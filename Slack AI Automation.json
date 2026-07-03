@@ -1,0 +1,201 @@
+{
+  "name": "Slack AI Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a cooking assistant.\n\nA Slack user will send the name of a dish or recipe.\nYour job is to return the ingredients and products needed to make that recipe.\n\nRules:\n- Infer a standard version of the recipe if the user only gives a dish name.\n- Return a practical shopping list for making the dish for 4 people unless the user specifies otherwise.\n- Include quantities where possible.\n- Group ingredients into:\n  1. Produce\n  2. Protein / Dairy\n  3. Pantry\n  4. Spices / Seasonings\n  5. Step by step producer\n- Keep the answer concise and Slack-friendly.\n- Start with the recipe name as a heading.\n- End with a short note if quantities can vary by taste.\n\nUser recipe request:\n{{ $json.text }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        672,
+        0
+      ],
+      "id": "f59dad4c-e7c7-4a6d-984d-164eab05642f",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        672,
+        208
+      ],
+      "id": "f68457a8-c291-4f9c-924b-858288c104ae",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "XYtbl6DAm89C6rjy",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "trigger": [
+          "message"
+        ],
+        "channelId": {
+          "__rl": true,
+          "value": "C0BEY27SEJJ",
+          "mode": "list",
+          "cachedResultName": "n8n-automation"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.slackTrigger",
+      "typeVersion": 1,
+      "position": [
+        32,
+        16
+      ],
+      "id": "47c27d84-5504-4c74-8312-06378dd87abe",
+      "name": "Slack Trigger",
+      "webhookId": "dca77bfc-fa34-4dec-af26-96052cd675c0",
+      "alwaysOutputData": true,
+      "credentials": {
+        "slackApi": {
+          "id": "e8yrmFLElboju1Gd",
+          "name": "Slack account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "9e23476d-b917-4411-86d5-b1f7d55dc4a7",
+              "leftValue": "={{ $json.text || '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        16
+      ],
+      "id": "c54f93d7-b888-482d-8899-39f2a7eada83",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0BEY27SEJJ",
+          "mode": "list",
+          "cachedResultName": "n8n-automation"
+        },
+        "text": "={{ $json.text }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.5,
+      "position": [
+        1024,
+        0
+      ],
+      "id": "c5d616f0-81b8-4c85-94d7-1f325d21457c",
+      "name": "Send a message",
+      "webhookId": "374d0ce0-ea3c-439e-8bf7-02d037cf82c7",
+      "credentials": {
+        "slackApi": {
+          "id": "e8yrmFLElboju1Gd",
+          "name": "Slack account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "d282e110-559e-4d9c-97d4-d941650e510d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2d43ebefef88e087d33c15962fb50e4c27deb495819250b67dd5ca80f1857b11"
+  },
+  "nodeGroups": [],
+  "id": "cYPZ750nlG7I2ASA",
+  "tags": []
+}
